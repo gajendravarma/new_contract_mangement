@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Change Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="mb-0">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </h1>
+        <p class="mb-0 mt-2">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+    </div>
+</div>
+
+<div class="container">
+    {% if is_admin %}
+    <!-- Admin System Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-primary mb-3"><i class="bi bi-graph-up me-2"></i>System Overview</h4>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.total }}</h3>
+                    <p>Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.pending }}</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.customer_consent_approved }}</h3>
+                    <p>Consent Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.completed }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.rejected }}</h3>
+                    <p>Rejected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Change Requests for Admin -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul me-2"></i>All Change Requests
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if all_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Initiated By</th>
+                                    <th>Application</th>
+                                    <th>Impact</th>
+                                    <th>Status</th>
+                                    <th>Pending With</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in all_requests %}
+                                <tr>
+                                    <td><strong>{{ request.reference_number }}</strong></td>
+                                    <td>{{ request.initiated_by.username }}</td>
+                                    <td>{{ request.application_system }}</td>
+                                    <td>
+                                        <span class="badge {% if request.change_impact == 'major' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ request.get_change_impact_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if request.status == 'pending' %}bg-warning
+                                            {% elif request.status == 'customer_consent_approved' %}bg-info
+                                            {% elif request.status == 'completed' %}bg-success
+                                            {% elif request.status == 'rejected' %}bg-danger
+                                            {% endif %}">
+                                            {{ request.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if request.pending_with %}
+                                            <small class="text-muted">{{ request.pending_with }}</small>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ request.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'change_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No change requests found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_requester %}
+    <!-- User Statistics for Requesters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-success mb-3"><i class="bi bi-person-circle me-2"></i>Your Statistics</h4>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body">
+                    <h2>{{ user_stats.total }}</h2>
+                    <p>Total Requests</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div class="card-body">
+                    <h2>{{ user_stats.pending }}</h2>
+                    <p>Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+                <div class="card-body">
+                    <h2>{{ user_stats.completed }}</h2>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+                <div class="card-body">
+                    <h2>{{ user_stats.rejected }}</h2>
+                    <p>Rejected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Change Requests -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Your Recent Change Requests
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if user_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Application</th>
+                                    <th>Impact</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in user_requests %}
+                                <tr>
+                                    <td><strong>{{ request.reference_number }}</strong></td>
+                                    <td>{{ request.application_system }}</td>
+                                    <td>
+                                        <span class="badge {% if request.change_impact == 'major' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ request.get_change_impact_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if request.status == 'pending' %}bg-warning
+                                            {% elif request.status == 'customer_consent_approved' %}bg-info
+                                            {% elif request.status == 'completed' %}bg-success
+                                            {% elif request.status == 'rejected' %}bg-danger
+                                            {% endif %}">
+                                            {{ request.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ request.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'change_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No change requests found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'create_change_request' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>New Change Request
+                        </a>
+                        <a href="{% url 'change_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-list-ul me-2"></i>Browse All Changes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_approver %}
+    <!-- Approver Dashboard -->    
+    <!-- System Stats for Approvers -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-info mb-3"><i class="bi bi-graph-up me-2"></i>System Overview</h4>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.total }}</h3>
+                    <p>Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.pending }}</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.customer_consent_approved }}</h3>
+                    <p>Consent Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.completed }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card text-center" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+                <div class="card-body">
+                    <h3>{{ global_stats.rejected }}</h3>
+                    <p>Rejected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-warning mb-3"><i class="bi bi-check-circle me-2"></i>Pending Approvals</h4>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Your Pending Approvals ({{ pending_count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_approvals %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Initiated By</th>
+                                    <th>Application</th>
+                                    <th>Impact</th>
+                                    <th>Approval Level</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for approval in pending_approvals %}
+                                <tr>
+                                    <td><strong>{{ approval.change_request.reference_number }}</strong></td>
+                                    <td>{{ approval.change_request.initiated_by.username }}</td>
+                                    <td>{{ approval.change_request.application_system }}</td>
+                                    <td>
+                                        <span class="badge {% if approval.change_request.change_impact == 'major' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ approval.change_request.get_change_impact_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ approval.get_level_display }}</span>
+                                    </td>
+                                    <td>{{ approval.change_request.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'change_detail' approval.change_request.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Review
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No pending approvals.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_admin %}
+    <!-- Admin Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear me-2"></i>Admin Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'create_user' %}" class="btn btn-outline-success">
+                            <i class="bi bi-person-plus me-2"></i>Create User
+                        </a>
+                        <a href="/admin/" class="btn btn-outline-primary">
+                            <i class="bi bi-gear me-2"></i>Admin Panel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

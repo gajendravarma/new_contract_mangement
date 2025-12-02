@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Test Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Dashboard Test</h1>
+    
+    <p>User: {{ user.username }}</p>
+    <p>Is Requester: {{ is_requester }}</p>
+    <p>User Role: {{ user_role }}</p>
+    
+    {% if is_requester %}
+    <div class="alert alert-success">
+        <h4>✅ REQUESTER SECTION VISIBLE</h4>
+        
+        {% if user_stats %}
+        <h5>Statistics:</h5>
+        <ul>
+            <li>Total: {{ user_stats.total }}</li>
+            <li>Pending: {{ user_stats.pending }}</li>
+            <li>Completed: {{ user_stats.completed }}</li>
+        </ul>
+        {% endif %}
+        
+        {% if user_requests %}
+        <h5>Recent Requests:</h5>
+        <ul>
+        {% for request in user_requests %}
+            <li>{{ request.reference_number }}: {{ request.status }}</li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="alert alert-danger">
+        ❌ NOT IDENTIFIED AS REQUESTER
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

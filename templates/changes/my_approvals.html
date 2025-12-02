@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}My Approvals - Change Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="mb-0">
+            <i class="bi bi-check-circle-fill me-2"></i>My Approvals
+        </h1>
+        <p class="mb-0 mt-2">Change requests requiring your approval</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ stats.total }}</h3>
+                    <p class="mb-0">Total Approvals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ stats.pending }}</h3>
+                    <p class="mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ stats.approved }}</h3>
+                    <p class="mb-0">Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-danger">{{ stats.rejected }}</h3>
+                    <p class="mb-0">Rejected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="bi bi-hourglass-split me-2"></i>Approval Queue ({{ approvals.count }})
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if approvals %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Application/System</th>
+                            <th>Requested By</th>
+                            <th>Level</th>
+                            <th>Impact</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for approval in approvals %}
+                        <tr class="{% if approval.status == 'pending' %}table-warning{% elif approval.status == 'approved' %}table-success{% else %}table-danger{% endif %}">
+                            <td>
+                                <strong>{{ approval.change_request.reference_number }}</strong>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 200px;" title="{{ approval.change_request.application_system }}">
+                                    {{ approval.change_request.application_system }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-person-circle me-2 text-muted"></i>
+                                    {{ approval.change_request.initiated_by.get_full_name|default:approval.change_request.initiated_by.username }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if approval.level == 'first' %}primary{% else %}info{% endif %}">
+                                    {{ approval.get_level_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge impact-{{ approval.change_request.change_impact }}">
+                                    <i class="bi bi-{% if approval.change_request.change_impact == 'major' %}exclamation-triangle{% else %}check-circle{% endif %} me-1"></i>
+                                    {{ approval.change_request.get_change_impact_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ approval.status }}">
+                                    {% if approval.status == 'pending' %}
+                                        <i class="bi bi-clock me-1"></i>
+                                    {% elif approval.status == 'approved' %}
+                                        <i class="bi bi-check-lg me-1"></i>
+                                    {% else %}
+                                        <i class="bi bi-x-lg me-1"></i>
+                                    {% endif %}
+                                    {{ approval.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <small>
+                                    {{ approval.created_at|date:"M d, Y" }}<br>
+                                    <span class="text-muted">{{ approval.created_at|time:"H:i" }}</span>
+                                </small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'change_detail' approval.change_request.pk %}" class="btn btn-sm btn-outline-info" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if approval.status == 'pending' %}
+                                    <a href="{% url 'approve_change' approval.approval_token %}" class="btn btn-sm btn-success" title="Review & Approve">
+                                        <i class="bi bi-check-circle"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-check-circle display-1 text-success"></i>
+                <h5 class="mt-3 text-muted">No pending approvals</h5>
+                <p class="text-muted">You're all caught up! No change requests require your approval at this time.</p>
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

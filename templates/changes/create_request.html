@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Change Request - Change Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="mb-0">
+            <i class="bi bi-plus-circle-fill me-2"></i>Create Change Request
+        </h1>
+        <p class="mb-0 mt-2">Submit a new change request for approval</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="changeRequestForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h4 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="bi bi-info-circle me-2"></i>Basic Information
+                                </h4>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.application_system.id_for_label }}" class="form-label">
+                                    <i class="bi bi-server me-1"></i>Application/System *
+                                </label>
+                                {{ form.application_system }}
+                                {% if form.application_system.errors %}
+                                    <div class="text-danger small">{{ form.application_system.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="bi bi-tags me-1"></i>Category *
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.site.id_for_label }}" class="form-label">
+                                    <i class="bi bi-building me-1"></i>Site *
+                                </label>
+                                {{ form.site }}
+                                {% if form.site.errors %}
+                                    <div class="text-danger small">{{ form.site.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.requested_by.id_for_label }}" class="form-label">
+                                    <i class="bi bi-person-plus me-1"></i>Requested By *
+                                </label>
+                                {{ form.requested_by }}
+                                {% if form.requested_by.errors %}
+                                    <div class="text-danger small">{{ form.requested_by.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.implement_by.id_for_label }}" class="form-label">
+                                    <i class="bi bi-person me-1"></i>Implement By *
+                                </label>
+                                {{ form.implement_by }}
+                                {% if form.implement_by.errors %}
+                                    <div class="text-danger small">{{ form.implement_by.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.raised_date.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar me-1"></i>Raised Date *
+                                </label>
+                                {{ form.raised_date }}
+                                {% if form.raised_date.errors %}
+                                    <div class="text-danger small">{{ form.raised_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.current_access_level.id_for_label }}" class="form-label">
+                                    <i class="bi bi-shield me-1"></i>Current Access Level
+                                </label>
+                                {{ form.current_access_level }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.requested_access_level.id_for_label }}" class="form-label">
+                                    <i class="bi bi-shield-check me-1"></i>Requested Access Level *
+                                </label>
+                                {{ form.requested_access_level }}
+                                {% if form.requested_access_level.errors %}
+                                    <div class="text-danger small">{{ form.requested_access_level.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.expected_completion_date.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar-check me-1"></i>Expected Completion Date *
+                                </label>
+                                {{ form.expected_completion_date }}
+                                {% if form.expected_completion_date.errors %}
+                                    <div class="text-danger small">{{ form.expected_completion_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.document_attachment.id_for_label }}" class="form-label">
+                                    <i class="bi bi-paperclip me-1"></i>Document Attachment
+                                </label>
+                                {{ form.document_attachment }}
+                                {% if form.document_attachment.errors %}
+                                    <div class="text-danger small">{{ form.document_attachment.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Change Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h4 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="bi bi-gear me-2"></i>Change Details
+                                </h4>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.change_type.id_for_label }}" class="form-label">
+                                    <i class="bi bi-tag me-1"></i>Change Type *
+                                </label>
+                                {{ form.change_type }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.change_impact.id_for_label }}" class="form-label">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Change Impact *
+                                </label>
+                                {{ form.change_impact }}
+                                {% if form.change_impact.errors %}
+                                    <div class="text-danger small">{{ form.change_impact.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.reason_for_change.id_for_label }}" class="form-label">
+                                    <i class="bi bi-question-circle me-1"></i>Reason for Change *
+                                </label>
+                                {{ form.reason_for_change }}
+                                {% if form.reason_for_change.errors %}
+                                    <div class="text-danger small">{{ form.reason_for_change.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.change_impact_description.id_for_label }}" class="form-label">
+                                    <i class="bi bi-clipboard-data me-1"></i>Change Impact Description *
+                                </label>
+                                {{ form.change_impact_description }}
+                                {% if form.change_impact_description.errors %}
+                                    <div class="text-danger small">{{ form.change_impact_description.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.deployment_details.id_for_label }}" class="form-label">
+                                    <i class="bi bi-rocket me-1"></i>Deployment Details *
+                                </label>
+                                {{ form.deployment_details }}
+                                {% if form.deployment_details.errors %}
+                                    <div class="text-danger small">{{ form.deployment_details.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.downtime_requirements.id_for_label }}" class="form-label">
+                                    <i class="bi bi-clock me-1"></i>Downtime Requirements
+                                </label>
+                                {{ form.downtime_requirements }}
+                                {% if form.downtime_requirements.errors %}
+                                    <div class="text-danger small">{{ form.downtime_requirements.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Risk Assessment -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h4 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="bi bi-shield-exclamation me-2"></i>Risk Assessment
+                                </h4>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.risk_level.id_for_label }}" class="form-label">
+                                    <i class="bi bi-speedometer me-1"></i>Risk Level *
+                                </label>
+                                {{ form.risk_level }}
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.rollback_plan.id_for_label }}" class="form-label">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Rollback Plan *
+                                </label>
+                                {{ form.rollback_plan }}
+                                {% if form.rollback_plan.errors %}
+                                    <div class="text-danger small">{{ form.rollback_plan.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Approvers -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h4 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="bi bi-people me-2"></i>Approvers
+                                </h4>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.customer_consent_approver.id_for_label }}" class="form-label">
+                                    <i class="bi bi-person-check me-1"></i>Customer Consent Approver *
+                                </label>
+                                {{ form.customer_consent_approver }}
+                                {% if form.customer_consent_approver.errors %}
+                                    <div class="text-danger small">{{ form.customer_consent_approver.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3" id="itHeadApproverDiv">
+                                <label for="{{ form.it_head_approver.id_for_label }}" class="form-label">
+                                    <i class="bi bi-person-check-fill me-1"></i>IT Head Approver
+                                    <span id="itHeadRequired" class="text-danger" style="display: none;">*</span>
+                                </label>
+                                {{ form.it_head_approver }}
+                                <small class="form-text text-muted">Required for Major impact changes</small>
+                                {% if form.it_head_approver.errors %}
+                                    <div class="text-danger small">{{ form.it_head_approver.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left me-1"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-check-circle me-1"></i>Submit Change Request
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const changeImpactField = document.getElementById('{{ form.change_impact.id_for_label }}');
+    const itHeadDiv = document.getElementById('itHeadApproverDiv');
+    const itHeadRequired = document.getElementById('itHeadRequired');
+    const itHeadSelect = document.getElementById('{{ form.it_head_approver.id_for_label }}');
+    
+    const applicationSystemField = document.getElementById('id_application_system');
+    const categoryField = document.getElementById('id_category');
+    
+    function toggleItHeadApprover() {
+        if (changeImpactField.value === 'major') {
+            itHeadDiv.style.display = 'block';
+            itHeadRequired.style.display = 'inline';
+            itHeadSelect.required = true;
+        } else {
+            itHeadDiv.style.display = 'none';
+            itHeadRequired.style.display = 'none';
+            itHeadSelect.required = false;
+            itHeadSelect.value = ''; // Clear selection when hidden
+        }
+    }
+    
+    function toggleCategoryOptions() {
+        const hardwareOption = categoryField.querySelector('option[value="hardware"]');
+        if (applicationSystemField.value === 'cloud') {
+            if (hardwareOption) {
+                hardwareOption.style.display = 'none';
+                if (categoryField.value === 'hardware') {
+                    categoryField.value = '';
+                }
+            }
+        } else {
+            if (hardwareOption) {
+                hardwareOption.style.display = 'block';
+            }
+        }
+    }
+    
+    changeImpactField.addEventListener('change', toggleItHeadApprover);
+    applicationSystemField.addEventListener('change', toggleCategoryOptions);
+    
+    toggleItHeadApprover(); // Initial check
+    toggleCategoryOptions(); // Initial check
+});
+</script>
+{% endblock %}

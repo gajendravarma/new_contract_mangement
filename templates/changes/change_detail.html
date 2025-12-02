@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ change_request.reference_number }} - Change Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="mb-0">{{ change_request.reference_number }}</h1>
+                <p class="mb-0 mt-2">{{ change_request.application_system }}</p>
+            </div>
+            <div>
+                <span class="status-badge status-{{ change_request.status }} fs-6">
+                    {{ change_request.get_status_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Change Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Change Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-server me-1"></i>Application/System:</strong>
+                            <p class="mb-0">{{ change_request.application_system }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-person me-1"></i>Implement By:</strong>
+                            <p class="mb-0">
+                                {% if change_request.implement_by %}
+                                    {{ change_request.implement_by.get_full_name|default:change_request.implement_by.username }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-shield me-1"></i>Current Access:</strong>
+                            <p class="mb-0">{{ change_request.current_access_level|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-shield-check me-1"></i>Requested Access:</strong>
+                            <p class="mb-0">{{ change_request.requested_access_level }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-tag me-1"></i>Change Type:</strong>
+                            <p class="mb-0">{{ change_request.get_change_type_display }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-exclamation-triangle me-1"></i>Impact Level:</strong>
+                            <span class="badge impact-{{ change_request.change_impact }} fs-6">
+                                {{ change_request.get_change_impact_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-speedometer me-1"></i>Risk Level:</strong>
+                            <span class="badge bg-{% if change_request.risk_level == 'critical' %}danger{% elif change_request.risk_level == 'high' %}warning{% elif change_request.risk_level == 'medium' %}info{% else %}success{% endif %}">
+                                {{ change_request.get_risk_level_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="bi bi-calendar me-1"></i>Raised Date:</strong>
+                            <p class="mb-0">{{ change_request.raised_date|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <strong><i class="bi bi-question-circle me-1"></i>Reason for Change:</strong>
+                        <p class="mt-2">{{ change_request.reason_for_change|linebreaks }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="bi bi-clipboard-data me-1"></i>Change Impact Description:</strong>
+                        <p class="mt-2">{{ change_request.change_impact_description|linebreaks }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="bi bi-arrow-counterclockwise me-1"></i>Rollback Plan:</strong>
+                        <p class="mt-2">{{ change_request.rollback_plan|linebreaks }}</p>
+                    </div>
+                    
+                    {% if change_request.document_attachment %}
+                    <div class="mb-3">
+                        <strong><i class="bi bi-paperclip me-1"></i>Attached Document:</strong>
+                        <div class="mt-2">
+                            <a href="{{ change_request.document_attachment.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-download me-1"></i>Download Document
+                            </a>
+                            <small class="text-muted ms-2">{{ change_request.document_attachment.name|slice:"17:" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Approval History -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Approval History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if approvals %}
+                    <div class="timeline">
+                        {% for approval in approvals %}
+                        <div class="timeline-item mb-4">
+                            <div class="d-flex align-items-start">
+                                <div class="timeline-marker me-3">
+                                    <div class="rounded-circle bg-{% if approval.status == 'approved' %}success{% elif approval.status == 'rejected' %}danger{% else %}warning{% endif %} text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-{% if approval.status == 'approved' %}check-lg{% elif approval.status == 'rejected' %}x-lg{% else %}clock{% endif %}"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="card border-{% if approval.status == 'approved' %}success{% elif approval.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                {{ approval.get_level_display }}
+                                                <span class="badge bg-{% if approval.status == 'approved' %}success{% elif approval.status == 'rejected' %}danger{% else %}warning{% endif %} ms-2">
+                                                    {{ approval.get_status_display }}
+                                                </span>
+                                            </h6>
+                                            <p class="card-text">
+                                                <strong>Approver:</strong> 
+                                                {% if approval.approver %}
+                                                    {{ approval.approver.get_full_name|default:approval.approver.username }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </p>
+                                            {% if approval.comments %}
+                                            <p class="card-text">
+                                                <strong>Comments:</strong> {{ approval.comments }}
+                                            </p>
+                                            {% endif %}
+                                            {% if approval.rejection_reason %}
+                                            <p class="card-text">
+                                                <strong>Rejection Reason:</strong> 
+                                                <span class="text-danger">{{ approval.rejection_reason }}</span>
+                                            </p>
+                                            {% endif %}
+                                            <small class="text-muted">
+                                                {% if approval.approved_at %}
+                                                    {{ approval.get_status_display }} on {{ approval.approved_at|date:"F d, Y H:i" }}
+                                                {% else %}
+                                                    Created on {{ approval.created_at|date:"F d, Y H:i" }}
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-hourglass-split display-4 text-muted"></i>
+                        <p class="mt-2 text-muted">No approvals yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Request Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-square me-1"></i>Request Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Initiated By:</strong>
+                        <p class="mb-0">
+                            {% if change_request.initiated_by %}
+                                {{ change_request.initiated_by.get_full_name|default:change_request.initiated_by.username }}
+                            {% else %}
+                                Unknown
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Created:</strong>
+                        <p class="mb-0">{{ change_request.created_at|date:"F d, Y H:i" }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Last Updated:</strong>
+                        <p class="mb-0">{{ change_request.updated_at|date:"F d, Y H:i" }}</p>
+                    </div>
+                    <div class="mb-0">
+                        <strong>Current Status:</strong>
+                        <p class="mb-0">
+                            <span class="status-badge status-{{ change_request.status }}">
+                                {{ change_request.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approvers -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="bi bi-people me-1"></i>Approvers
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Customer Consent:</strong>
+                        <p class="mb-0">
+                            {% if change_request.customer_consent_approver %}
+                                {{ change_request.customer_consent_approver.get_full_name|default:change_request.customer_consent_approver.username }}
+                            {% else %}
+                                Not assigned
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if change_request.it_head_approver %}
+                    <div class="mb-0">
+                        <strong>IT Head:</strong>
+                        <p class="mb-0">{{ change_request.it_head_approver.get_full_name|default:change_request.it_head_approver.username }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-gear me-1"></i>Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                        <a href="{% url 'change_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-list-ul me-1"></i>All Changes
+                        </a>
+                        {% if change_request.status == 'approved' or change_request.status == 'completed' or user == change_request.initiated_by or change_request.approvals.all|length > 0 %}
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'download_change_pdf' change_request.pk %}" class="btn btn-outline-success">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                            </a>
+                            <a href="{% url 'download_change_docx' change_request.pk %}" class="btn btn-outline-info">
+                                <i class="bi bi-file-earmark-word me-1"></i>Download Word
+                            </a>
+                        </div>
+                        {% endif %}
+                        {% if can_edit %}
+                        <a href="#" class="btn btn-outline-warning">
+                            <i class="bi bi-pencil me-1"></i>Edit Request
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 50px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background-color: #dee2e6;
+}
+
+.timeline {
+    position: relative;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Change Request - {{ change_request.reference_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="mb-0">
+            <i class="bi bi-check-circle-fill me-2"></i>Approve Change Request
+        </h1>
+        <p class="mb-0 mt-2">{{ change_request.reference_number }} - {{ approval.get_level_display }}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Change Request Summary -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-text me-2"></i>Change Request Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>Reference Number:</strong>
+                            <p class="mb-0">{{ change_request.reference_number }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Application/System:</strong>
+                            <p class="mb-0">{{ change_request.application_system }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Requested By:</strong>
+                            <p class="mb-0">{{ change_request.initiated_by.get_full_name|default:change_request.initiated_by.username }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Impact Level:</strong>
+                            <span class="badge impact-{{ change_request.change_impact }} fs-6">
+                                {{ change_request.get_change_impact_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Risk Level:</strong>
+                            <span class="badge bg-{% if change_request.risk_level == 'critical' %}danger{% elif change_request.risk_level == 'high' %}warning{% elif change_request.risk_level == 'medium' %}info{% else %}success{% endif %}">
+                                {{ change_request.get_risk_level_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Requested Access:</strong>
+                            <p class="mb-0">{{ change_request.requested_access_level }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <strong>Reason for Change:</strong>
+                            <div class="bg-light p-3 rounded mt-2">
+                                {{ change_request.reason_for_change|linebreaks }}
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <strong>Change Impact Description:</strong>
+                            <div class="bg-light p-3 rounded mt-2">
+                                {{ change_request.change_impact_description|linebreaks }}
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <strong>Rollback Plan:</strong>
+                            <div class="bg-light p-3 rounded mt-2">
+                                {{ change_request.rollback_plan|linebreaks }}
+                            </div>
+                        </div>
+                        {% if change_request.document_attachment %}
+                        <div class="col-12 mb-3">
+                            <strong>Attached Document:</strong>
+                            <div class="mt-2">
+                                <a href="{{ change_request.document_attachment.url }}" target="_blank" class="btn btn-outline-primary">
+                                    <i class="bi bi-download me-1"></i>Download Document
+                                </a>
+                                <small class="text-muted ms-2">{{ change_request.document_attachment.name|slice:"17:" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Form -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clipboard-check me-2"></i>Your {{ approval.get_level_display }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if approval.status == 'pending' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Approval Required:</strong> Please review the change request details above and provide your decision.
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                                    <i class="bi bi-check-square me-1"></i>Decision *
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small">{{ form.status.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.comments.id_for_label }}" class="form-label">
+                                <i class="bi bi-chat-text me-1"></i>Comments
+                            </label>
+                            {{ form.comments }}
+                            <div class="form-text">Provide any additional comments or feedback about this change request.</div>
+                            {% if form.comments.errors %}
+                                <div class="text-danger small">{{ form.comments.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4" id="rejection-reason-field" style="display: none;">
+                            <label for="{{ form.rejection_reason.id_for_label }}" class="form-label">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Rejection Reason *
+                            </label>
+                            {{ form.rejection_reason }}
+                            <div class="form-text text-danger">Please provide a detailed reason for rejecting this change request.</div>
+                            {% if form.rejection_reason.errors %}
+                                <div class="text-danger small">{{ form.rejection_reason.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancel
+                            </a>
+                            <div>
+                                <button type="submit" class="btn btn-success btn-lg me-2" onclick="return confirm('Are you sure you want to submit your approval decision?')">
+                                    <i class="bi bi-check-circle me-1"></i>Submit Decision
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-{% if approval.status == 'approved' %}success{% else %}danger{% endif %}">
+                        <i class="bi bi-{% if approval.status == 'approved' %}check-circle{% else %}x-circle{% endif %} me-2"></i>
+                        <strong>Already {{ approval.get_status_display }}:</strong> 
+                        You have already {{ approval.status }} this change request on {{ approval.approved_at|date:"F d, Y H:i" }}.
+                    </div>
+                    
+                    {% if approval.comments %}
+                    <div class="mt-3">
+                        <strong>Your Comments:</strong>
+                        <div class="bg-light p-3 rounded mt-2">
+                            {{ approval.comments|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if approval.rejection_reason %}
+                    <div class="mt-3">
+                        <strong>Rejection Reason:</strong>
+                        <div class="bg-danger-subtle p-3 rounded mt-2 border border-danger">
+                            {{ approval.rejection_reason|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusField = document.getElementById('{{ form.status.id_for_label }}');
+    const rejectionReasonField = document.getElementById('rejection-reason-field');
+    
+    function toggleRejectionReason() {
+        if (statusField.value === 'rejected') {
+            rejectionReasonField.style.display = 'block';
+        } else {
+            rejectionReasonField.style.display = 'none';
+        }
+    }
+    
+    statusField.addEventListener('change', toggleRejectionReason);
+    toggleRejectionReason(); // Initial check
+});
+</script>
+{% endblock %}
